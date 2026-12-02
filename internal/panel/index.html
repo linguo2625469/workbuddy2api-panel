@@ -351,6 +351,10 @@ legend { font-size: 12px; color: var(--ink-3); font-weight: 600; padding-bottom:
   margin: 8px 0 12px; user-select: all;
 }
 .state { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+/* 添加账号二维码：白底留白由 qrSVG 自带，这里只负责居中与圆角。
+   CSP 禁外链，二维码由 app.js 里的 qr_gen 现场生成，不依赖任何外部服务。 */
+.add-qr { display: flex; justify-content: center; padding: 4px 0 10px; }
+.add-qr svg { border-radius: 8px; box-shadow: 0 2px 14px rgba(0,0,0,.22); }
 .state.ok { color: var(--ok); } .state.err { color: var(--bad); }
 .dots::after { content: "…"; animation: blink 1.2s steps(4) infinite; }
 @keyframes blink { 0% { opacity: 1; } 50% { opacity: .3; } 100% { opacity: 1; } }
@@ -1311,7 +1315,8 @@ legend { font-size: 12px; color: var(--ink-3); font-weight: 600; padding-bottom:
         </div>
         <div id="addLoad" class="state" hidden><span class="dots">正在获取授权链接</span></div>
         <div id="addReady" hidden>
-          <div class="state">在浏览器打开以下链接并登录：</div>
+          <div class="add-qr" id="addQr" hidden></div>
+          <div class="state">用手机扫码登录，或在浏览器打开以下链接：</div>
           <div class="url" id="addUrl"></div>
           <div class="state" id="addPoll"><span class="dots">等待授权完成，自动检测中</span></div>
         </div>

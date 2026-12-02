@@ -1281,6 +1281,7 @@ function openAdd() {
   $('addPick').hidden = false;
   $('addLoad').hidden = true; $('addReady').hidden = true;
   $('addDone').hidden = true; $('addErr').hidden = true;
+  $('addQr').hidden = true; $('addQr').innerHTML = '';
   $('importDone').hidden = true; $('importErr').hidden = true;
   $('btnCopyUrl').hidden = true; $('btnOpenUrl').hidden = true;
   $('btnStartLogin').hidden = false; $('btnStartLogin').disabled = false;
@@ -1301,6 +1302,15 @@ function startAddLogin() {
   api('login/start', { method: 'POST', body: JSON.stringify({ realm }) }).then(r => {
     loginState = r.state;
     $('addUrl').textContent = r.url;
+    // 二维码：授权链接约 85-92 字节，qr_gen 的 v5（108 数据码字）放得下。
+    // 万一上游把 URL 改长导致超容量，静默降级为只显示链接，不阻断登录流程。
+    try {
+      $('addQr').innerHTML = qrSVG(qrMatrix(r.url), 176);
+      $('addQr').hidden = false;
+    } catch (e) {
+      $('addQr').hidden = true; $('addQr').innerHTML = '';
+      console.warn('二维码生成失败，已回退为链接模式：', e.message);
+    }
     $('addPick').hidden = true; // 选域锁定（会话已按该域发起）
     $('addLoad').hidden = true; $('addReady').hidden = false;
     $('btnStartLogin').hidden = true;
